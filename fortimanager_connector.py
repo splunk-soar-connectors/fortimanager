@@ -1607,9 +1607,9 @@ class FortimanagerConnector(BaseConnector):
         members_cleaned = []
 
         for addr in members:
-            if self._get_address_object(fmg_instance, adom, addr):
-                members_cleaned.append(addr)
-            elif self._get_address_group(fmg_instance, addr, adom):
+            if self._get_address_object(fmg_instance, adom, addr) or self._get_address_group(
+                fmg_instance, addr, adom
+            ):
                 members_cleaned.append(addr)
             elif self.is_ipv4(addr):
                 subnet_addrs.append(addr)

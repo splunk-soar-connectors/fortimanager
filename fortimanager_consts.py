@@ -68,7 +68,9 @@ CREATE_ADDRESS_GROUP_FAILED_MSG = "Failed to create address group"
 DELETE_ADDRESS_GROUP_SUCCESS_MSG = "Successfully deleted address group"
 DELETE_ADDRESS_GROUP_FAILED_MSG = "Failed to delete address group"
 
-MEMBER_VALIDATION_ERROR = "Some addresses could not be added to the address group because they were invalid."
+MEMBER_VALIDATION_ERROR = (
+    "Some addresses could not be added to the address group because they were invalid."
+)
 
 # Web filter endpoints for block/unblock urls
 ADOM_WEB_FILTER_PROFILE_ENDPOINT = "/pm/config/adom/{adom}/obj/webfilter/profile"
@@ -86,7 +88,9 @@ ADOM_BLOCK_URL_EXISTS_ERROR_MSG = "URL already exists in URL filter list"
 ADOM_UNBLOCK_URL_SUCCESS_MSG = "Successfully unblocked URL"
 ADOM_UNBLOCK_URL_FAILED_MSG = "Failed to unblock URL"
 
-ADOM_WEB_FILTER_PROFILE_DNE_ERROR_MSG = "Web filter profile {web_filter_profile_name} does not exist"
+ADOM_WEB_FILTER_PROFILE_DNE_ERROR_MSG = (
+    "Web filter profile {web_filter_profile_name} does not exist"
+)
 ADOM_WEB_FILTER_PROFILE_MALFORMED_ERROR_MSG = "Malformed web filter profile"
 ADOM_ADD_URL_FILTER_PROFILE_ERROR_MSG = "Failed to add URL filter profile to web profile"
 ADOM_CREATE_URL_FILTER_PROFILE_ERROR_MSG = "Failed to create a new URL filter profile"

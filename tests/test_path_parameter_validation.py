@@ -23,7 +23,11 @@ CONNECTOR = Path(__file__).resolve().parents[1] / "fortimanager_connector.py"
 def _load_validator():
     source = CONNECTOR.read_text()
     tree = ast.parse(source)
-    function = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "_is_valid_path_parameter")
+    function = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name == "_is_valid_path_parameter"
+    )
     namespace = {"re": re}
     exec(compile(ast.Module(body=[function], type_ignores=[]), str(CONNECTOR), "exec"), namespace)
     return namespace["_is_valid_path_parameter"]

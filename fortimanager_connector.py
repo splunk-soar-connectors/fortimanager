@@ -1770,7 +1770,7 @@ class FortimanagerConnector(BaseConnector):
 
         fmg_instance = None
 
-        flags = [x for x in param.keys() if type(param[x]) is bool and param[x]]
+        flags = [x for x in param if type(param[x]) is bool and param[x]]
         params = {
             x: param[x]
             for x in param

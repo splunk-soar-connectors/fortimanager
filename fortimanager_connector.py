@@ -28,7 +28,7 @@ from phantom.base_connector import BaseConnector
 from pyFMG.fortimgr import FMGValidSessionException, FortiManager
 
 # Usage of the consts file is recommended
-from fortimanager_consts import *
+import fortimanager_consts as consts
 
 
 class RetVal(tuple):
@@ -110,7 +110,7 @@ class FortimanagerConnector(BaseConnector):
 
     def _get_error_msg_from_exception(self, e):
         error_code = None
-        error_message = ERROR_MSG_UNAVAILABLE
+        error_message = consts.ERROR_MSG_UNAVAILABLE
 
         self.error_print(traceback.format_exc())
 
@@ -136,15 +136,15 @@ class FortimanagerConnector(BaseConnector):
             lock_code, lock_data = fmg_instance.lock_adom(adom)
 
             if lock_code == 0:
-                self.save_progress(LOCK_SUCCESS_MSG.format(adom=adom))
+                self.save_progress(consts.LOCK_SUCCESS_MSG.format(adom=adom))
             else:
-                self.save_progress(LOCK_FAILED_MSG.format(adom=adom))
+                self.save_progress(consts.LOCK_FAILED_MSG.format(adom=adom))
                 fmg_instance.logout()
 
         except Exception as e:
-            self.save_progress(LOCK_FAILED_MSG.format(adom=adom))
+            self.save_progress(consts.LOCK_FAILED_MSG.format(adom=adom))
             self.debug_print(
-                f"{LOCK_FAILED_MSG.format(adom=adom)}: {self._get_error_msg_from_exception(e)}"
+                f"{consts.LOCK_FAILED_MSG.format(adom=adom)}: {self._get_error_msg_from_exception(e)}"
             )
             fmg_instance.logout()
             return False
@@ -166,7 +166,7 @@ class FortimanagerConnector(BaseConnector):
     @staticmethod
     def _install_policy_package(fmg_instance, adom, policy_package):
         task_code, task = fmg_instance.execute(
-            INSTALL_FIREWALL_POLICY_ENDPOINT, adom=adom, pkg=policy_package
+            consts.INSTALL_FIREWALL_POLICY_ENDPOINT, adom=adom, pkg=policy_package
         )
         if task_code != 0 or not isinstance(task, dict) or "task" not in task:
             raise RuntimeError(
@@ -236,7 +236,7 @@ class FortimanagerConnector(BaseConnector):
             adom = param.get("adom")
             if not adom:
                 adom = "root"
-            endpoint = ADOM_FIREWALL_ENDPOINT.format(adom=adom, pkg=pkg)
+            endpoint = consts.ADOM_FIREWALL_ENDPOINT.format(adom=adom, pkg=pkg)
         else:
             return action_result.set_status(
                 phantom.APP_ERROR, 'Invalid level provided. Please select "ADOM" from dropdown.'
@@ -252,17 +252,21 @@ class FortimanagerConnector(BaseConnector):
             fmg_instance = self._login(action_result)
             self.save_progress("login successful")
         except Exception as e:
-            self.save_progress(CREATE_FIREWALL_FAILED_MSG)
+            self.save_progress(consts.CREATE_FIREWALL_FAILED_MSG)
             self.debug_print(
-                f"{CREATE_FIREWALL_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
+                f"{consts.CREATE_FIREWALL_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
             )
             return action_result.set_status(phantom.APP_ERROR, None)
 
         # acquire lock
         if not self.acquire_lock(fmg_instance, adom):
-            self.save_progress(CREATE_FIREWALL_FAILED_MSG)
-            self.debug_print(f"{CREATE_FIREWALL_FAILED_MSG}: {LOCK_FAILED_MSG.format(adom=adom)}")
-            return action_result.set_status(phantom.APP_ERROR, LOCK_FAILED_MSG.format(adom=adom))
+            self.save_progress(consts.CREATE_FIREWALL_FAILED_MSG)
+            self.debug_print(
+                f"{consts.CREATE_FIREWALL_FAILED_MSG}: {consts.LOCK_FAILED_MSG.format(adom=adom)}"
+            )
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.LOCK_FAILED_MSG.format(adom=adom)
+            )
 
         # create firewall policy
         try:
@@ -274,7 +278,7 @@ class FortimanagerConnector(BaseConnector):
             self._install_policy_package(fmg_instance, adom, pkg)
         except Exception as e:
             error_msg = self._get_error_msg_from_exception(e)
-            self.save_progress(CREATE_FIREWALL_FAILED_MSG)
+            self.save_progress(consts.CREATE_FIREWALL_FAILED_MSG)
             self.debug_print(f"Create Firewall Policy action failed: {error_msg}")
             fmg_instance.unlock_adom(adom)
             fmg_instance.logout()
@@ -308,7 +312,7 @@ class FortimanagerConnector(BaseConnector):
             adom = param.get("adom")
             if not adom:
                 adom = "root"
-            endpoint = ADOM_FIREWALL_ENDPOINT.format(adom=adom, pkg=pkg)
+            endpoint = consts.ADOM_FIREWALL_ENDPOINT.format(adom=adom, pkg=pkg)
         else:
             return action_result.set_status(
                 phantom.APP_ERROR, 'Invalid level provided. Please select "ADOM" from dropdown.'
@@ -382,17 +386,21 @@ class FortimanagerConnector(BaseConnector):
             fmg_instance = self._login(action_result)
             self.save_progress("login successful")
         except Exception as e:
-            self.save_progress(UPDATE_FIREWALL_FAILED_MSG)
+            self.save_progress(consts.UPDATE_FIREWALL_FAILED_MSG)
             self.debug_print(
-                f"{UPDATE_FIREWALL_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
+                f"{consts.UPDATE_FIREWALL_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
             )
             return action_result.set_status(phantom.APP_ERROR, None)
 
         # acquire lock
         if not self.acquire_lock(fmg_instance, adom):
-            self.save_progress(UPDATE_FIREWALL_FAILED_MSG)
-            self.debug_print(f"{UPDATE_FIREWALL_FAILED_MSG}: {LOCK_FAILED_MSG.format(adom=adom)}")
-            return action_result.set_status(phantom.APP_ERROR, LOCK_FAILED_MSG.format(adom=adom))
+            self.save_progress(consts.UPDATE_FIREWALL_FAILED_MSG)
+            self.debug_print(
+                f"{consts.UPDATE_FIREWALL_FAILED_MSG}: {consts.LOCK_FAILED_MSG.format(adom=adom)}"
+            )
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.LOCK_FAILED_MSG.format(adom=adom)
+            )
 
         try:
             # create source and destination address objects
@@ -405,7 +413,7 @@ class FortimanagerConnector(BaseConnector):
             self._install_policy_package(fmg_instance, adom, pkg)
         except Exception as e:
             error_msg = self._get_error_msg_from_exception(e)
-            self.save_progress(UPDATE_FIREWALL_FAILED_MSG)
+            self.save_progress(consts.UPDATE_FIREWALL_FAILED_MSG)
             self.debug_print(f"Update Firewall Policy action failed: {error_msg}")
             fmg_instance.unlock_adom(adom)
             fmg_instance.logout()
@@ -443,7 +451,7 @@ class FortimanagerConnector(BaseConnector):
             adom = param.get("adom")
             if not adom:
                 adom = "root"
-            endpoint = LIST_ADOM_FIREWALL_POLICY.format(adom=adom, pkg=pkg)
+            endpoint = consts.LIST_ADOM_FIREWALL_POLICY.format(adom=adom, pkg=pkg)
         else:
             return action_result.set_status(
                 phantom.APP_ERROR, 'Invalid level provided. Please select "ADOM" from dropdown.'
@@ -506,7 +514,7 @@ class FortimanagerConnector(BaseConnector):
             adom = param.get("adom")
             if not adom:
                 adom = "root"
-            endpoint = ADOM_FIREWALL_ENDPOINT.format(adom=adom, pkg=pkg) + "/" + policy_id
+            endpoint = consts.ADOM_FIREWALL_ENDPOINT.format(adom=adom, pkg=pkg) + "/" + policy_id
         else:
             return action_result.set_status(
                 phantom.APP_ERROR, 'Invalid level provided. Please select "ADOM" from dropdown.'
@@ -522,17 +530,21 @@ class FortimanagerConnector(BaseConnector):
             fmg_instance = self._login(action_result)
             self.save_progress("login successful")
         except Exception as e:
-            self.save_progress(DELETE_FIREWALL_FAILED_MSG)
+            self.save_progress(consts.DELETE_FIREWALL_FAILED_MSG)
             self.debug_print(
-                f"{DELETE_FIREWALL_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
+                f"{consts.DELETE_FIREWALL_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
             )
             return action_result.set_status(phantom.APP_ERROR, None)
 
         # acquire lock
         if not self.acquire_lock(fmg_instance, adom):
-            self.save_progress(DELETE_FIREWALL_FAILED_MSG)
-            self.debug_print(f"{DELETE_FIREWALL_FAILED_MSG}: {LOCK_FAILED_MSG.format(adom=adom)}")
-            return action_result.set_status(phantom.APP_ERROR, LOCK_FAILED_MSG.format(adom=adom))
+            self.save_progress(consts.DELETE_FIREWALL_FAILED_MSG)
+            self.debug_print(
+                f"{consts.DELETE_FIREWALL_FAILED_MSG}: {consts.LOCK_FAILED_MSG.format(adom=adom)}"
+            )
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.LOCK_FAILED_MSG.format(adom=adom)
+            )
 
         try:
             response_code, response_data = fmg_instance.delete(endpoint)
@@ -540,7 +552,7 @@ class FortimanagerConnector(BaseConnector):
             self._install_policy_package(fmg_instance, adom, pkg)
         except Exception as e:
             error_msg = self._get_error_msg_from_exception(e)
-            self.save_progress(DELETE_FIREWALL_FAILED_MSG)
+            self.save_progress(consts.DELETE_FIREWALL_FAILED_MSG)
             self.debug_print(f"Delete Firewall Policy action failed: {error_msg}")
             fmg_instance.unlock_adom(adom)
             fmg_instance.logout()
@@ -573,7 +585,7 @@ class FortimanagerConnector(BaseConnector):
     # URLs
     def _get_urlfilter_profile(self, fmg_instance, adom, urlfilter_table_id):
         urlfilter_profile_endpoint = (
-            ADOM_URL_FILTER_ENDPOINT.format(adom=adom) + "/" + str(urlfilter_table_id)
+            consts.ADOM_URL_FILTER_ENDPOINT.format(adom=adom) + "/" + str(urlfilter_table_id)
         )
         response_code, urlfilter_profile = fmg_instance.get(urlfilter_profile_endpoint)
         if response_code == 0 and urlfilter_profile:
@@ -582,7 +594,7 @@ class FortimanagerConnector(BaseConnector):
             return False
 
     def _set_urlfilter_profile(self, fmg_instance, adom, urlfilter_table_id, data):
-        urlfilter_profile_endpoint = ADOM_URL_FILTER_ENDPOINT.format(adom=adom)
+        urlfilter_profile_endpoint = consts.ADOM_URL_FILTER_ENDPOINT.format(adom=adom)
         response_code, urlfilter_profile = fmg_instance.add(urlfilter_profile_endpoint, **data)
         if response_code == 0:
             return urlfilter_profile
@@ -602,14 +614,16 @@ class FortimanagerConnector(BaseConnector):
         if level == "ADOM":
             adom = param.get("adom", "root")
         else:
-            return action_result.set_status(phantom.APP_ERROR, INVALID_LEVEL_ERROR_MSG)
+            return action_result.set_status(phantom.APP_ERROR, consts.INVALID_LEVEL_ERROR_MSG)
 
         web_filter_profile_name = param["web_filter_profile_name"]
         url_to_block = param["url"]
         url_type = param["type"]
 
         if url_type == "wildcard" and "*" not in url_to_block:
-            return action_result.set_status(phantom.APP_ERROR, ADOM_BLOCK_URL_WILDCARD_ERROR_MSG)
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.ADOM_BLOCK_URL_WILDCARD_ERROR_MSG
+            )
 
         fmg_instance = None
 
@@ -620,19 +634,23 @@ class FortimanagerConnector(BaseConnector):
 
         try:
             fmg_instance = self._login(action_result)
-            self.save_progress(LOGIN_SUCCESS_MSG)
+            self.save_progress(consts.LOGIN_SUCCESS_MSG)
         except Exception as e:
-            self.save_progress(ADOM_BLOCK_URL_FAILED_MSG)
+            self.save_progress(consts.ADOM_BLOCK_URL_FAILED_MSG)
             self.debug_print(
-                f"{ADOM_BLOCK_URL_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
+                f"{consts.ADOM_BLOCK_URL_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
             )
             return action_result.set_status(phantom.APP_ERROR, None)
 
         # acquire lock
         if not self.acquire_lock(fmg_instance, adom):
-            self.save_progress(ADOM_BLOCK_URL_FAILED_MSG)
-            self.debug_print(f"{ADOM_BLOCK_URL_FAILED_MSG}: {LOCK_FAILED_MSG.format(adom=adom)}")
-            return action_result.set_status(phantom.APP_ERROR, LOCK_FAILED_MSG.format(adom=adom))
+            self.save_progress(consts.ADOM_BLOCK_URL_FAILED_MSG)
+            self.debug_print(
+                f"{consts.ADOM_BLOCK_URL_FAILED_MSG}: {consts.LOCK_FAILED_MSG.format(adom=adom)}"
+            )
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.LOCK_FAILED_MSG.format(adom=adom)
+            )
 
         try:
             # first get the current web filter profile
@@ -642,7 +660,7 @@ class FortimanagerConnector(BaseConnector):
             if not web_filter_profile:
                 return action_result.set_status(
                     phantom.APP_ERROR,
-                    ADOM_WEB_FILTER_PROFILE_DNE_ERROR_MSG.format(
+                    consts.ADOM_WEB_FILTER_PROFILE_DNE_ERROR_MSG.format(
                         web_filter_profile_name=web_filter_profile_name
                     ),
                 )
@@ -653,7 +671,7 @@ class FortimanagerConnector(BaseConnector):
                 urlfilter_table_id = web_filter_profile[0]["web"].get("urlfilter-table")
             else:
                 return action_result.set_status(
-                    phantom.APP_ERROR, ADOM_WEB_FILTER_PROFILE_MALFORMED_ERROR_MSG
+                    phantom.APP_ERROR, consts.ADOM_WEB_FILTER_PROFILE_MALFORMED_ERROR_MSG
                 )
 
             if urlfilter_table_id:
@@ -666,7 +684,7 @@ class FortimanagerConnector(BaseConnector):
                     data = urlfilter_profile
                 else:
                     return action_result.set_status(
-                        phantom.APP_ERROR, ADOM_WEB_FILTER_PROFILE_MALFORMED_ERROR_MSG
+                        phantom.APP_ERROR, consts.ADOM_WEB_FILTER_PROFILE_MALFORMED_ERROR_MSG
                     )
 
                 data.pop("oid", None)
@@ -676,7 +694,7 @@ class FortimanagerConnector(BaseConnector):
                         [entry.pop(key, None) for key in ["obj seq", "oid"]]
                         if entry.get("url") == url_to_block:
                             return action_result.set_status(
-                                phantom.APP_ERROR, ADOM_BLOCK_URL_EXISTS_ERROR_MSG
+                                phantom.APP_ERROR, consts.ADOM_BLOCK_URL_EXISTS_ERROR_MSG
                             )
                     data["entries"] = entries
 
@@ -684,7 +702,7 @@ class FortimanagerConnector(BaseConnector):
 
                 # update attached urlfilter profile
                 update_urlfilter_endpoint = (
-                    f"{ADOM_URL_FILTER_ENDPOINT.format(adom=adom)}/{urlfilter_table_id!s}"
+                    f"{consts.ADOM_URL_FILTER_ENDPOINT.format(adom=adom)}/{urlfilter_table_id!s}"
                 )
                 response_code, response_data = fmg_instance.update(
                     update_urlfilter_endpoint, data=data
@@ -694,7 +712,7 @@ class FortimanagerConnector(BaseConnector):
                     action_result.add_data(response_data)
                     summary = action_result.update_summary({})
                     summary["status"] = (
-                        f"{ADOM_BLOCK_URL_SUCCESS_MSG} Change is staged; run install firewall policy to deploy it to devices."
+                        f"{consts.ADOM_BLOCK_URL_SUCCESS_MSG} Change is staged; run install firewall policy to deploy it to devices."
                     )
                     return action_result.set_status(phantom.APP_SUCCESS)
                 else:
@@ -704,7 +722,8 @@ class FortimanagerConnector(BaseConnector):
                     else:
                         error_msg = "Invalid parameters."
                     return action_result.set_status(
-                        phantom.APP_ERROR, f"{ADOM_BLOCK_URL_FAILED_MSG}. Reason: {error_msg}"
+                        phantom.APP_ERROR,
+                        f"{consts.ADOM_BLOCK_URL_FAILED_MSG}. Reason: {error_msg}",
                     )
 
             else:
@@ -716,7 +735,7 @@ class FortimanagerConnector(BaseConnector):
                 if "id" in urlfilter_profile:
                     # add the id to the webfilter urlfilter-table entries
                     web_filter_endpoint = "{}/{}/{}".format(
-                        ADOM_WEB_FILTER_PROFILE_ENDPOINT.format(adom=adom),
+                        consts.ADOM_WEB_FILTER_PROFILE_ENDPOINT.format(adom=adom),
                         web_filter_profile_name,
                         "web",
                     )
@@ -730,7 +749,7 @@ class FortimanagerConnector(BaseConnector):
                         action_result.add_data(urlfilter_profile)
                         summary = action_result.update_summary({})
                         summary["status"] = (
-                            f"{ADOM_BLOCK_URL_SUCCESS_MSG} Change is staged; run install firewall policy to deploy it to devices."
+                            f"{consts.ADOM_BLOCK_URL_SUCCESS_MSG} Change is staged; run install firewall policy to deploy it to devices."
                         )
                         return action_result.set_status(phantom.APP_SUCCESS)
                     else:
@@ -743,17 +762,17 @@ class FortimanagerConnector(BaseConnector):
                             error_msg = "Invalid parameters."
                         return action_result.set_status(
                             phantom.APP_ERROR,
-                            f"{ADOM_ADD_URL_FILTER_PROFILE_ERROR_MSG}. Reason: {error_msg}",
+                            f"{consts.ADOM_ADD_URL_FILTER_PROFILE_ERROR_MSG}. Reason: {error_msg}",
                         )
                 else:
                     return action_result.set_status(
-                        phantom.APP_ERROR, ADOM_CREATE_URL_FILTER_PROFILE_ERROR_MSG
+                        phantom.APP_ERROR, consts.ADOM_CREATE_URL_FILTER_PROFILE_ERROR_MSG
                     )
 
         except Exception as e:
-            self.save_progress(ADOM_BLOCK_URL_FAILED_MSG)
+            self.save_progress(consts.ADOM_BLOCK_URL_FAILED_MSG)
             self.debug_print(
-                f"{ADOM_BLOCK_URL_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
+                f"{consts.ADOM_BLOCK_URL_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
             )
             return action_result.set_status(
                 phantom.APP_ERROR, self._get_error_msg_from_exception(e)
@@ -774,7 +793,7 @@ class FortimanagerConnector(BaseConnector):
             if not adom:
                 adom = "root"
         else:
-            return action_result.set_status(phantom.APP_ERROR, INVALID_LEVEL_ERROR_MSG)
+            return action_result.set_status(phantom.APP_ERROR, consts.INVALID_LEVEL_ERROR_MSG)
 
         web_filter_profile_name = param["web_filter_profile_name"]
         url_to_unblock = param["url"]
@@ -786,19 +805,23 @@ class FortimanagerConnector(BaseConnector):
 
         try:
             fmg_instance = self._login(action_result)
-            self.save_progress(LOGIN_SUCCESS_MSG)
+            self.save_progress(consts.LOGIN_SUCCESS_MSG)
         except Exception as e:
-            self.save_progress(ADOM_UNBLOCK_URL_FAILED_MSG)
+            self.save_progress(consts.ADOM_UNBLOCK_URL_FAILED_MSG)
             self.debug_print(
-                f"{ADOM_UNBLOCK_URL_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
+                f"{consts.ADOM_UNBLOCK_URL_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
             )
             return action_result.set_status(phantom.APP_ERROR, None)
 
         # acquire lock
         if not self.acquire_lock(fmg_instance, adom):
-            self.save_progress(ADOM_UNBLOCK_URL_FAILED_MSG)
-            self.debug_print(f"{ADOM_UNBLOCK_URL_FAILED_MSG}: {LOCK_FAILED_MSG.format(adom=adom)}")
-            return action_result.set_status(phantom.APP_ERROR, LOCK_FAILED_MSG.format(adom=adom))
+            self.save_progress(consts.ADOM_UNBLOCK_URL_FAILED_MSG)
+            self.debug_print(
+                f"{consts.ADOM_UNBLOCK_URL_FAILED_MSG}: {consts.LOCK_FAILED_MSG.format(adom=adom)}"
+            )
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.LOCK_FAILED_MSG.format(adom=adom)
+            )
 
         try:
             # first get the current web filter profile
@@ -808,7 +831,7 @@ class FortimanagerConnector(BaseConnector):
             if not web_filter_profile:
                 return action_result.set_status(
                     phantom.APP_ERROR,
-                    ADOM_WEB_FILTER_PROFILE_DNE_ERROR_MSG.format(
+                    consts.ADOM_WEB_FILTER_PROFILE_DNE_ERROR_MSG.format(
                         web_filter_profile_name=web_filter_profile_name
                     ),
                 )
@@ -819,7 +842,7 @@ class FortimanagerConnector(BaseConnector):
                 urlfilter_table_id = web_filter_profile[0]["web"].get("urlfilter-table")
             else:
                 return action_result.set_status(
-                    phantom.APP_ERROR, ADOM_WEB_FILTER_PROFILE_MALFORMED_ERROR_MSG
+                    phantom.APP_ERROR, consts.ADOM_WEB_FILTER_PROFILE_MALFORMED_ERROR_MSG
                 )
 
             if urlfilter_table_id:
@@ -832,7 +855,7 @@ class FortimanagerConnector(BaseConnector):
                     data = urlfilter_profile
                 else:
                     return action_result.set_status(
-                        phantom.APP_ERROR, ADOM_WEB_FILTER_PROFILE_MALFORMED_ERROR_MSG
+                        phantom.APP_ERROR, consts.ADOM_WEB_FILTER_PROFILE_MALFORMED_ERROR_MSG
                     )
 
                 data.pop("oid", None)
@@ -847,18 +870,18 @@ class FortimanagerConnector(BaseConnector):
                             [entry.pop(key, None) for key in ["obj seq", "oid"]]
                     if not found:
                         return action_result.set_status(
-                            phantom.APP_ERROR, ADOM_URL_DNE_WEB_FILTER_PROFILE_ERROR_MSG
+                            phantom.APP_ERROR, consts.ADOM_URL_DNE_WEB_FILTER_PROFILE_ERROR_MSG
                         )
 
                 # url filter profile block list is empty
                 else:
                     return action_result.set_status(
-                        phantom.APP_ERROR, ADOM_URL_DNE_WEB_FILTER_PROFILE_ERROR_MSG
+                        phantom.APP_ERROR, consts.ADOM_URL_DNE_WEB_FILTER_PROFILE_ERROR_MSG
                     )
 
                 # update attached urlfilter profile
                 update_urlfilter_endpoint = (
-                    f"{ADOM_URL_FILTER_ENDPOINT.format(adom=adom)}/{urlfilter_table_id!s}"
+                    f"{consts.ADOM_URL_FILTER_ENDPOINT.format(adom=adom)}/{urlfilter_table_id!s}"
                 )
                 response_code, response_data = fmg_instance.update(
                     update_urlfilter_endpoint, data=data
@@ -868,7 +891,7 @@ class FortimanagerConnector(BaseConnector):
                     action_result.add_data(response_data)
                     summary = action_result.update_summary({})
                     summary["status"] = (
-                        f"{ADOM_UNBLOCK_URL_SUCCESS_MSG} Change is staged; run install firewall policy to deploy it to devices."
+                        f"{consts.ADOM_UNBLOCK_URL_SUCCESS_MSG} Change is staged; run install firewall policy to deploy it to devices."
                     )
                     return action_result.set_status(phantom.APP_SUCCESS)
                 else:
@@ -879,13 +902,14 @@ class FortimanagerConnector(BaseConnector):
                         error_msg = "Invalid parameters."
 
                     return action_result.set_status(
-                        phantom.APP_ERROR, f"{ADOM_UNBLOCK_URL_FAILED_MSG}. Reason: {error_msg}"
+                        phantom.APP_ERROR,
+                        f"{consts.ADOM_UNBLOCK_URL_FAILED_MSG}. Reason: {error_msg}",
                     )
 
         except Exception as e:
-            self.save_progress(ADOM_BLOCK_URL_FAILED_MSG)
+            self.save_progress(consts.ADOM_BLOCK_URL_FAILED_MSG)
             self.debug_print(
-                f"{ADOM_BLOCK_URL_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
+                f"{consts.ADOM_BLOCK_URL_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
             )
             return action_result.set_status(
                 phantom.APP_ERROR, self._get_error_msg_from_exception(e)
@@ -910,11 +934,11 @@ class FortimanagerConnector(BaseConnector):
         if level == "ADOM":
             adom = param.get("adom", "root")
             if name:
-                url = SPECIFIC_ADOM_IPV4_ADDRESS_ENDPOINT.format(adom=adom, name=name)
+                url = consts.SPECIFIC_ADOM_IPV4_ADDRESS_ENDPOINT.format(adom=adom, name=name)
             else:
-                url = GENERIC_ADOM_IPV4_ADDRESS_ENDPOINT.format(adom=adom)
+                url = consts.GENERIC_ADOM_IPV4_ADDRESS_ENDPOINT.format(adom=adom)
         else:
-            return action_result.set_status(phantom.APP_ERROR, INVALID_LEVEL_ERROR_MSG)
+            return action_result.set_status(phantom.APP_ERROR, consts.INVALID_LEVEL_ERROR_MSG)
 
         fmg_instance = None
         get_params = {}
@@ -924,9 +948,9 @@ class FortimanagerConnector(BaseConnector):
             self.save_progress("login successful")
 
         except Exception as e:
-            self.save_progress(LIST_ADDRESSES_FAILED_MSG)
+            self.save_progress(consts.LIST_ADDRESSES_FAILED_MSG)
             self.debug_print(
-                f"{LIST_ADDRESSES_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
+                f"{consts.LIST_ADDRESSES_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
             )
             return action_result.set_status(phantom.APP_ERROR, None)
 
@@ -942,9 +966,9 @@ class FortimanagerConnector(BaseConnector):
                 response_code, response_data = fmg_instance.get(url, **get_params)
 
         except Exception as e:
-            self.save_progress(LIST_ADDRESSES_FAILED_MSG)
+            self.save_progress(consts.LIST_ADDRESSES_FAILED_MSG)
             self.debug_print(
-                f"{LIST_ADDRESSES_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
+                f"{consts.LIST_ADDRESSES_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
             )
             return action_result.set_status(
                 phantom.APP_ERROR, self._get_error_msg_from_exception(e)
@@ -973,7 +997,7 @@ class FortimanagerConnector(BaseConnector):
 
             return action_result.set_status(phantom.APP_SUCCESS)
         else:
-            self.save_progress(LIST_ADDRESSES_FAILED_MSG)
+            self.save_progress(consts.LIST_ADDRESSES_FAILED_MSG)
             return action_result.set_status(phantom.APP_ERROR, response_data["status"]["message"])
 
     def _handle_create_address(self, param):
@@ -989,9 +1013,9 @@ class FortimanagerConnector(BaseConnector):
         url = None
         if level == "ADOM":
             adom = param.get("adom", "root")
-            url = GENERIC_ADOM_IPV4_ADDRESS_ENDPOINT.format(adom=adom)
+            url = consts.GENERIC_ADOM_IPV4_ADDRESS_ENDPOINT.format(adom=adom)
         else:
-            return action_result.set_status(phantom.APP_ERROR, INVALID_LEVEL_ERROR_MSG)
+            return action_result.set_status(phantom.APP_ERROR, consts.INVALID_LEVEL_ERROR_MSG)
 
         fmg_instance = None
         data = {}
@@ -1001,17 +1025,21 @@ class FortimanagerConnector(BaseConnector):
             self.save_progress("login successful")
 
         except Exception as e:
-            self.save_progress(CREATE_ADDRESS_FAILED_MSG)
+            self.save_progress(consts.CREATE_ADDRESS_FAILED_MSG)
             self.debug_print(
-                f"{CREATE_ADDRESS_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
+                f"{consts.CREATE_ADDRESS_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
             )
             return action_result.set_status(phantom.APP_ERROR, None)
 
         # acquire lock
         if not self.acquire_lock(fmg_instance, adom):
-            self.save_progress(LIST_ADDRESSES_FAILED_MSG)
-            self.debug_print(f"{LIST_ADDRESSES_FAILED_MSG}: {LOCK_FAILED_MSG.format(adom=adom)}")
-            return action_result.set_status(phantom.APP_ERROR, LOCK_FAILED_MSG.format(adom=adom))
+            self.save_progress(consts.LIST_ADDRESSES_FAILED_MSG)
+            self.debug_print(
+                f"{consts.LIST_ADDRESSES_FAILED_MSG}: {consts.LOCK_FAILED_MSG.format(adom=adom)}"
+            )
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.LOCK_FAILED_MSG.format(adom=adom)
+            )
 
         # then actually create address
         try:
@@ -1033,9 +1061,9 @@ class FortimanagerConnector(BaseConnector):
             self._commit_changes(fmg_instance, adom)
 
         except Exception as e:
-            self.save_progress(CREATE_ADDRESS_FAILED_MSG)
+            self.save_progress(consts.CREATE_ADDRESS_FAILED_MSG)
             self.debug_print(
-                f"{CREATE_ADDRESS_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
+                f"{consts.CREATE_ADDRESS_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
             )
             return action_result.set_status(
                 phantom.APP_ERROR, self._get_error_msg_from_exception(e)
@@ -1047,9 +1075,9 @@ class FortimanagerConnector(BaseConnector):
 
         if response_code == 0:
             action_result.add_data(response_data)
-            return action_result.set_status(phantom.APP_SUCCESS, CREATE_ADDRESS_SUCCESS_MSG)
+            return action_result.set_status(phantom.APP_SUCCESS, consts.CREATE_ADDRESS_SUCCESS_MSG)
         else:
-            self.save_progress(CREATE_ADDRESS_FAILED_MSG)
+            self.save_progress(consts.CREATE_ADDRESS_FAILED_MSG)
             return action_result.set_status(phantom.APP_ERROR, response_data["status"]["message"])
 
     def _handle_update_address(self, param):
@@ -1066,9 +1094,9 @@ class FortimanagerConnector(BaseConnector):
         url = None
         if level == "ADOM":
             adom = param.get("adom", "root")
-            url = SPECIFIC_ADOM_IPV4_ADDRESS_ENDPOINT.format(adom=adom, name=name)
+            url = consts.SPECIFIC_ADOM_IPV4_ADDRESS_ENDPOINT.format(adom=adom, name=name)
         else:
-            return action_result.set_status(phantom.APP_ERROR, INVALID_LEVEL_ERROR_MSG)
+            return action_result.set_status(phantom.APP_ERROR, consts.INVALID_LEVEL_ERROR_MSG)
 
         fmg_instance = None
         data = {}
@@ -1078,17 +1106,21 @@ class FortimanagerConnector(BaseConnector):
             self.save_progress("login successful")
 
         except Exception as e:
-            self.save_progress(UPDATE_ADDRESS_FAILED_MSG)
+            self.save_progress(consts.UPDATE_ADDRESS_FAILED_MSG)
             self.debug_print(
-                f"{UPDATE_ADDRESS_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
+                f"{consts.UPDATE_ADDRESS_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
             )
             return action_result.set_status(phantom.APP_ERROR, None)
 
         # acquire lock
         if not self.acquire_lock(fmg_instance, adom):
-            self.save_progress(UPDATE_ADDRESS_FAILED_MSG)
-            self.debug_print(f"{UPDATE_ADDRESS_FAILED_MSG}: {LOCK_FAILED_MSG.format(adom=adom)}")
-            return action_result.set_status(phantom.APP_ERROR, LOCK_FAILED_MSG.format(adom=adom))
+            self.save_progress(consts.UPDATE_ADDRESS_FAILED_MSG)
+            self.debug_print(
+                f"{consts.UPDATE_ADDRESS_FAILED_MSG}: {consts.LOCK_FAILED_MSG.format(adom=adom)}"
+            )
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.LOCK_FAILED_MSG.format(adom=adom)
+            )
 
         # then actually update address
         try:
@@ -1105,9 +1137,9 @@ class FortimanagerConnector(BaseConnector):
             self._commit_changes(fmg_instance, adom)
 
         except Exception as e:
-            self.save_progress(UPDATE_ADDRESS_FAILED_MSG)
+            self.save_progress(consts.UPDATE_ADDRESS_FAILED_MSG)
             self.debug_print(
-                f"{UPDATE_ADDRESS_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
+                f"{consts.UPDATE_ADDRESS_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
             )
             return action_result.set_status(
                 phantom.APP_ERROR, self._get_error_msg_from_exception(e)
@@ -1119,16 +1151,16 @@ class FortimanagerConnector(BaseConnector):
 
         if response_code == 0:
             action_result.add_data(response_data)
-            summary = {"status": UPDATE_ADDRESS_SUCCESS_MSG}
+            summary = {"status": consts.UPDATE_ADDRESS_SUCCESS_MSG}
             action_result.update_summary(summary)
-            return action_result.set_status(phantom.APP_SUCCESS, UPDATE_ADDRESS_SUCCESS_MSG)
+            return action_result.set_status(phantom.APP_SUCCESS, consts.UPDATE_ADDRESS_SUCCESS_MSG)
 
         else:
             if response_code == -3:
                 error_msg = "Object does not exist"
             else:
                 error_msg = response_data["status"]["message"]
-            self.save_progress(UPDATE_ADDRESS_FAILED_MSG)
+            self.save_progress(consts.UPDATE_ADDRESS_FAILED_MSG)
             return action_result.set_status(phantom.APP_ERROR, error_msg)
 
     def _handle_delete_address(self, param):
@@ -1141,9 +1173,9 @@ class FortimanagerConnector(BaseConnector):
         url = None
         if level == "ADOM":
             adom = param.get("adom", "root")
-            url = SPECIFIC_ADOM_IPV4_ADDRESS_ENDPOINT.format(adom=adom, name=name)
+            url = consts.SPECIFIC_ADOM_IPV4_ADDRESS_ENDPOINT.format(adom=adom, name=name)
         else:
-            return action_result.set_status(phantom.APP_ERROR, INVALID_LEVEL_ERROR_MSG)
+            return action_result.set_status(phantom.APP_ERROR, consts.INVALID_LEVEL_ERROR_MSG)
 
         fmg_instance = None
 
@@ -1152,17 +1184,21 @@ class FortimanagerConnector(BaseConnector):
             self.save_progress("login successful")
 
         except Exception as e:
-            self.save_progress(DELETE_ADDRESS_FAILED_MSG)
+            self.save_progress(consts.DELETE_ADDRESS_FAILED_MSG)
             self.debug_print(
-                f"{DELETE_ADDRESS_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
+                f"{consts.DELETE_ADDRESS_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
             )
             return action_result.set_status(phantom.APP_ERROR, None)
 
         # acquire lock
         if not self.acquire_lock(fmg_instance, adom):
-            self.save_progress(DELETE_ADDRESS_FAILED_MSG)
-            self.debug_print(f"{DELETE_ADDRESS_FAILED_MSG}: {LOCK_FAILED_MSG.format(adom=adom)}")
-            return action_result.set_status(phantom.APP_ERROR, LOCK_FAILED_MSG.format(adom=adom))
+            self.save_progress(consts.DELETE_ADDRESS_FAILED_MSG)
+            self.debug_print(
+                f"{consts.DELETE_ADDRESS_FAILED_MSG}: {consts.LOCK_FAILED_MSG.format(adom=adom)}"
+            )
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.LOCK_FAILED_MSG.format(adom=adom)
+            )
 
         # then actually delete address
         try:
@@ -1170,9 +1206,9 @@ class FortimanagerConnector(BaseConnector):
             self._commit_changes(fmg_instance, adom)
 
         except Exception as e:
-            self.save_progress(DELETE_ADDRESS_FAILED_MSG)
+            self.save_progress(consts.DELETE_ADDRESS_FAILED_MSG)
             self.debug_print(
-                f"{DELETE_ADDRESS_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
+                f"{consts.DELETE_ADDRESS_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
             )
             return action_result.set_status(
                 phantom.APP_ERROR, self._get_error_msg_from_exception(e)
@@ -1184,12 +1220,12 @@ class FortimanagerConnector(BaseConnector):
 
         if response_code == 0:
             action_result.add_data(response_data)
-            summary = {"status": DELETE_ADDRESS_SUCCESS_MSG}
+            summary = {"status": consts.DELETE_ADDRESS_SUCCESS_MSG}
             action_result.update_summary(summary)
-            return action_result.set_status(phantom.APP_SUCCESS, DELETE_ADDRESS_SUCCESS_MSG)
+            return action_result.set_status(phantom.APP_SUCCESS, consts.DELETE_ADDRESS_SUCCESS_MSG)
 
         else:
-            self.save_progress(DELETE_ADDRESS_FAILED_MSG)
+            self.save_progress(consts.DELETE_ADDRESS_FAILED_MSG)
             return action_result.set_status(phantom.APP_ERROR, response_data["status"]["message"])
 
     # Web Filters
@@ -1197,7 +1233,7 @@ class FortimanagerConnector(BaseConnector):
         pass
 
     def _get_current_policy_ips(self, fmg_instance, adom, package, policy_name):
-        policy_endpoint = ADOM_FIREWALL_ENDPOINT.format(adom=adom, pkg=package)
+        policy_endpoint = consts.ADOM_FIREWALL_ENDPOINT.format(adom=adom, pkg=package)
         filter = ["name", "==", policy_name]
 
         response_code, response_data = fmg_instance.get(policy_endpoint, filter=filter)
@@ -1213,7 +1249,7 @@ class FortimanagerConnector(BaseConnector):
             return False
 
     def _get_address_group(self, fmg_instance, address_group_name, adom):
-        address_group_endpoint = ADOM_ADDRESS_GROUP_ENDPOINT.format(
+        address_group_endpoint = consts.ADOM_ADDRESS_GROUP_ENDPOINT.format(
             adom=adom, addrgrp=address_group_name
         )
         response_code, address_group = fmg_instance.get(address_group_endpoint)
@@ -1223,7 +1259,7 @@ class FortimanagerConnector(BaseConnector):
             return False
 
     def _create_address_objects(self, fmg_instance, adom, ip_block_list):
-        add_address_endpoint = ADOM_ADD_ADDRESS_ENDPOINT.format(adom=adom)
+        add_address_endpoint = consts.ADOM_ADD_ADDRESS_ENDPOINT.format(adom=adom)
 
         result = {
             "created_address_objects": [],
@@ -1258,7 +1294,7 @@ class FortimanagerConnector(BaseConnector):
         return result
 
     def _create_fqdn_address_objects(self, fmg_instance, adom, fqdn_list):
-        url = GENERIC_ADOM_IPV4_ADDRESS_ENDPOINT.format(adom=adom)
+        url = consts.GENERIC_ADOM_IPV4_ADDRESS_ENDPOINT.format(adom=adom)
 
         result = {
             "created_address_objects": [],
@@ -1284,7 +1320,7 @@ class FortimanagerConnector(BaseConnector):
         return result
 
     def _update_address_group(self, fmg_instance, address_group_name, adom, ip_block_list):
-        address_group_endpoint = ADOM_ADDRESS_GROUP_ENDPOINT.format(
+        address_group_endpoint = consts.ADOM_ADDRESS_GROUP_ENDPOINT.format(
             adom=adom, addrgrp=address_group_name
         )
         group_payload = {"member": ip_block_list}
@@ -1308,7 +1344,7 @@ class FortimanagerConnector(BaseConnector):
             if not adom:
                 adom = "root"
         else:
-            return action_result.set_status(phantom.APP_ERROR, INVALID_LEVEL_ERROR_MSG)
+            return action_result.set_status(phantom.APP_ERROR, consts.INVALID_LEVEL_ERROR_MSG)
 
         package = param["package"]
         package_path = param.get("package_path")
@@ -1329,17 +1365,23 @@ class FortimanagerConnector(BaseConnector):
 
         try:
             fmg_instance = self._login(action_result)
-            self.save_progress(LOGIN_SUCCESS_MSG)
+            self.save_progress(consts.LOGIN_SUCCESS_MSG)
         except Exception as e:
-            self.save_progress(ADOM_BLOCK_IP_FAILED_MSG)
-            self.debug_print(f"{ADOM_BLOCK_IP_FAILED_MSG}: {self._get_error_msg_from_exception(e)}")
+            self.save_progress(consts.ADOM_BLOCK_IP_FAILED_MSG)
+            self.debug_print(
+                f"{consts.ADOM_BLOCK_IP_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
+            )
             return action_result.set_status(phantom.APP_ERROR, None)
 
         # acquire lock
         if not self.acquire_lock(fmg_instance, adom):
-            self.save_progress(ADOM_BLOCK_IP_FAILED_MSG)
-            self.debug_print(f"{ADOM_BLOCK_IP_FAILED_MSG}: {LOCK_FAILED_MSG.format(adom=adom)}")
-            return action_result.set_status(phantom.APP_ERROR, LOCK_FAILED_MSG.format(adom=adom))
+            self.save_progress(consts.ADOM_BLOCK_IP_FAILED_MSG)
+            self.debug_print(
+                f"{consts.ADOM_BLOCK_IP_FAILED_MSG}: {consts.LOCK_FAILED_MSG.format(adom=adom)}"
+            )
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.LOCK_FAILED_MSG.format(adom=adom)
+            )
 
         try:
             # get the current policy IP addresses
@@ -1404,7 +1446,7 @@ class FortimanagerConnector(BaseConnector):
             return action_result.set_status(phantom.APP_SUCCESS)
 
         except Exception as e:
-            self.save_progress(ADOM_BLOCK_IP_FAILED_MSG)
+            self.save_progress(consts.ADOM_BLOCK_IP_FAILED_MSG)
             self.debug_print(
                 f"ADOM level block IP action failed: {self._get_error_msg_from_exception(e)}"
             )
@@ -1428,7 +1470,7 @@ class FortimanagerConnector(BaseConnector):
             if not adom:
                 adom = "root"
         else:
-            return action_result.set_status(phantom.APP_ERROR, INVALID_LEVEL_ERROR_MSG)
+            return action_result.set_status(phantom.APP_ERROR, consts.INVALID_LEVEL_ERROR_MSG)
 
         package = param["package"]
         package_path = param.get("package_path")
@@ -1449,19 +1491,23 @@ class FortimanagerConnector(BaseConnector):
 
         try:
             fmg_instance = self._login(action_result)
-            self.save_progress(LOGIN_SUCCESS_MSG)
+            self.save_progress(consts.LOGIN_SUCCESS_MSG)
         except Exception as e:
-            self.save_progress(ADOM_UNBLOCK_IP_FAILED_MSG)
+            self.save_progress(consts.ADOM_UNBLOCK_IP_FAILED_MSG)
             self.debug_print(
-                f"{ADOM_UNBLOCK_IP_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
+                f"{consts.ADOM_UNBLOCK_IP_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
             )
             return action_result.set_status(phantom.APP_ERROR, None)
 
         # acquire lock
         if not self.acquire_lock(fmg_instance, adom):
-            self.save_progress(ADOM_UNBLOCK_IP_FAILED_MSG)
-            self.debug_print(f"{ADOM_UNBLOCK_IP_FAILED_MSG}: {LOCK_FAILED_MSG.format(adom=adom)}")
-            return action_result.set_status(phantom.APP_ERROR, LOCK_FAILED_MSG.format(adom=adom))
+            self.save_progress(consts.ADOM_UNBLOCK_IP_FAILED_MSG)
+            self.debug_print(
+                f"{consts.ADOM_UNBLOCK_IP_FAILED_MSG}: {consts.LOCK_FAILED_MSG.format(adom=adom)}"
+            )
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.LOCK_FAILED_MSG.format(adom=adom)
+            )
 
         try:
             # first get the current policy IP addresses
@@ -1531,7 +1577,7 @@ class FortimanagerConnector(BaseConnector):
             fmg_instance.logout()
 
     def _get_web_filter_profile(self, fmg_instance, adom, web_filter_profile_name):
-        web_filter_profile_endpoint = ADOM_WEB_FILTER_PROFILE_ENDPOINT.format(adom=adom)
+        web_filter_profile_endpoint = consts.ADOM_WEB_FILTER_PROFILE_ENDPOINT.format(adom=adom)
         filter = ["name", "==", web_filter_profile_name]
 
         response_code, web_filter_profile = fmg_instance.get(
@@ -1543,7 +1589,7 @@ class FortimanagerConnector(BaseConnector):
             return False
 
     def _get_address_object(self, fmg_instance, adom, addr_name):
-        url = SPECIFIC_ADOM_IPV4_ADDRESS_ENDPOINT.format(adom=adom, name=addr_name)
+        url = consts.SPECIFIC_ADOM_IPV4_ADDRESS_ENDPOINT.format(adom=adom, name=addr_name)
 
         response_code, response_data = fmg_instance.get(url)
 
@@ -1560,7 +1606,7 @@ class FortimanagerConnector(BaseConnector):
             return False
 
     def is_fqdn(self, fqdn):
-        return re.match(re.compile(FQDN_REGEX), fqdn)
+        return re.match(re.compile(consts.FQDN_REGEX), fqdn)
 
     def _handle_create_address_group(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
@@ -1574,32 +1620,34 @@ class FortimanagerConnector(BaseConnector):
             if not adom:
                 adom = "root"
         else:
-            return action_result.set_status(phantom.APP_ERROR, INVALID_LEVEL_ERROR_MSG)
+            return action_result.set_status(phantom.APP_ERROR, consts.INVALID_LEVEL_ERROR_MSG)
 
         addr_group_name = param["address_group_name"]
         members = [m.strip() for m in param["members"].split(",")]
 
         fmg_instance = None
 
-        url = GENERIC_ADOM_IPV4_ADDRESS_GROUP_ENDPOINT.format(adom=adom)
+        url = consts.GENERIC_ADOM_IPV4_ADDRESS_GROUP_ENDPOINT.format(adom=adom)
 
         try:
             fmg_instance = self._login(action_result)
-            self.save_progress(LOGIN_SUCCESS_MSG)
+            self.save_progress(consts.LOGIN_SUCCESS_MSG)
         except Exception as e:
-            self.save_progress(CREATE_ADDRESS_GROUP_FAILED_MSG)
+            self.save_progress(consts.CREATE_ADDRESS_GROUP_FAILED_MSG)
             self.debug_print(
-                f"{CREATE_ADDRESS_GROUP_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
+                f"{consts.CREATE_ADDRESS_GROUP_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
             )
             return action_result.set_status(phantom.APP_ERROR, None)
 
         # acquire lock
         if not self.acquire_lock(fmg_instance, adom):
-            self.save_progress(CREATE_ADDRESS_GROUP_FAILED_MSG)
+            self.save_progress(consts.CREATE_ADDRESS_GROUP_FAILED_MSG)
             self.debug_print(
-                f"{CREATE_ADDRESS_GROUP_FAILED_MSG}: {LOCK_FAILED_MSG.format(adom=adom)}"
+                f"{consts.CREATE_ADDRESS_GROUP_FAILED_MSG}: {consts.LOCK_FAILED_MSG.format(adom=adom)}"
             )
-            return action_result.set_status(phantom.APP_ERROR, LOCK_FAILED_MSG.format(adom=adom))
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.LOCK_FAILED_MSG.format(adom=adom)
+            )
 
         subnet_addrs = []
         fqdn_addrs = []
@@ -1618,16 +1666,16 @@ class FortimanagerConnector(BaseConnector):
             else:
                 invalid_addrs.append(addr)
                 if invalid_addrs:
-                    self.debug_print(INVALID_ADDRESS_FORMAT.format(addresses=invalid_addrs))
+                    self.debug_print(consts.INVALID_ADDRESS_FORMAT.format(addresses=invalid_addrs))
 
         try:
             subnet_results = self._create_address_objects(fmg_instance, adom, subnet_addrs)
             fqdn_results = self._create_fqdn_address_objects(fmg_instance, adom, fqdn_addrs)
             self._commit_changes(fmg_instance, adom)
         except Exception as e:
-            self.save_progress(CREATE_ADDRESS_GROUP_FAILED_MSG)
+            self.save_progress(consts.CREATE_ADDRESS_GROUP_FAILED_MSG)
             self.debug_print(
-                f"{CREATE_ADDRESS_GROUP_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
+                f"{consts.CREATE_ADDRESS_GROUP_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
             )
             fmg_instance.unlock_adom(adom)
             fmg_instance.logout()
@@ -1656,9 +1704,9 @@ class FortimanagerConnector(BaseConnector):
             self._commit_changes(fmg_instance, adom)
 
         except Exception as e:
-            self.save_progress(CREATE_ADDRESS_GROUP_FAILED_MSG)
+            self.save_progress(consts.CREATE_ADDRESS_GROUP_FAILED_MSG)
             self.debug_print(
-                f"{CREATE_ADDRESS_GROUP_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
+                f"{consts.CREATE_ADDRESS_GROUP_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
             )
             return action_result.set_status(
                 phantom.APP_ERROR, self._get_error_msg_from_exception(e)
@@ -1673,18 +1721,18 @@ class FortimanagerConnector(BaseConnector):
             result["members_added"] = members_cleaned
             action_result.add_data(result)
 
-            summary = {"status": CREATE_ADDRESS_GROUP_SUCCESS_MSG}
+            summary = {"status": consts.CREATE_ADDRESS_GROUP_SUCCESS_MSG}
             action_result.update_summary(summary)
 
-            msg = CREATE_ADDRESS_GROUP_SUCCESS_MSG
+            msg = consts.CREATE_ADDRESS_GROUP_SUCCESS_MSG
             if result["address_object_failed"]:
-                msg = f"{CREATE_ADDRESS_GROUP_SUCCESS_MSG}. {MEMBER_VALIDATION_ERROR}"
+                msg = f"{consts.CREATE_ADDRESS_GROUP_SUCCESS_MSG}. {consts.MEMBER_VALIDATION_ERROR}"
 
             return action_result.set_status(phantom.APP_SUCCESS, msg)
 
         else:
             error_msg = response_data["status"]["message"]
-            self.save_progress(CREATE_ADDRESS_GROUP_FAILED_MSG)
+            self.save_progress(consts.CREATE_ADDRESS_GROUP_FAILED_MSG)
             return action_result.set_status(phantom.APP_ERROR, error_msg)
 
     def _handle_delete_address_group(self, param):
@@ -1699,40 +1747,44 @@ class FortimanagerConnector(BaseConnector):
             if not adom:
                 adom = "root"
         else:
-            return action_result.set_status(phantom.APP_ERROR, INVALID_LEVEL_ERROR_MSG)
+            return action_result.set_status(phantom.APP_ERROR, consts.INVALID_LEVEL_ERROR_MSG)
 
         addr_group_name = param["address_group_name"]
 
         fmg_instance = None
 
-        url = SPECIFIC_ADOM_IPV4_ADDRESS_GROUP_ENDPOINT.format(adom=adom, name=addr_group_name)
+        url = consts.SPECIFIC_ADOM_IPV4_ADDRESS_GROUP_ENDPOINT.format(
+            adom=adom, name=addr_group_name
+        )
 
         try:
             fmg_instance = self._login(action_result)
-            self.save_progress(LOGIN_SUCCESS_MSG)
+            self.save_progress(consts.LOGIN_SUCCESS_MSG)
         except Exception as e:
-            self.save_progress(DELETE_ADDRESS_GROUP_FAILED_MSG)
+            self.save_progress(consts.DELETE_ADDRESS_GROUP_FAILED_MSG)
             self.debug_print(
-                f"{DELETE_ADDRESS_GROUP_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
+                f"{consts.DELETE_ADDRESS_GROUP_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
             )
             return action_result.set_status(phantom.APP_ERROR, None)
 
         # acquire lock
         if not self.acquire_lock(fmg_instance, adom):
-            self.save_progress(DELETE_ADDRESS_GROUP_FAILED_MSG)
+            self.save_progress(consts.DELETE_ADDRESS_GROUP_FAILED_MSG)
             self.debug_print(
-                f"{DELETE_ADDRESS_GROUP_FAILED_MSG}: {LOCK_FAILED_MSG.format(adom=adom)}"
+                f"{consts.DELETE_ADDRESS_GROUP_FAILED_MSG}: {consts.LOCK_FAILED_MSG.format(adom=adom)}"
             )
-            return action_result.set_status(phantom.APP_ERROR, LOCK_FAILED_MSG.format(adom=adom))
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.LOCK_FAILED_MSG.format(adom=adom)
+            )
 
         try:
             response_code, response_data = fmg_instance.delete(url)
             self._commit_changes(fmg_instance, adom)
 
         except Exception as e:
-            self.save_progress(DELETE_ADDRESS_GROUP_FAILED_MSG)
+            self.save_progress(consts.DELETE_ADDRESS_GROUP_FAILED_MSG)
             self.debug_print(
-                f"{CREATE_ADDRESS_GROUP_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
+                f"{consts.CREATE_ADDRESS_GROUP_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
             )
             return action_result.set_status(
                 phantom.APP_ERROR, self._get_error_msg_from_exception(e)
@@ -1744,13 +1796,15 @@ class FortimanagerConnector(BaseConnector):
 
         if response_code == 0:
             action_result.add_data(response_data)
-            summary = {"status": DELETE_ADDRESS_GROUP_SUCCESS_MSG}
+            summary = {"status": consts.DELETE_ADDRESS_GROUP_SUCCESS_MSG}
             action_result.update_summary(summary)
-            return action_result.set_status(phantom.APP_SUCCESS, DELETE_ADDRESS_GROUP_SUCCESS_MSG)
+            return action_result.set_status(
+                phantom.APP_SUCCESS, consts.DELETE_ADDRESS_GROUP_SUCCESS_MSG
+            )
 
         else:
             error_msg = response_data["status"]["message"]
-            self.save_progress(DELETE_ADDRESS_GROUP_FAILED_MSG)
+            self.save_progress(consts.DELETE_ADDRESS_GROUP_FAILED_MSG)
             return action_result.set_status(phantom.APP_ERROR, error_msg)
 
     def _handle_install_firewall_policy(self, param):
@@ -1764,7 +1818,7 @@ class FortimanagerConnector(BaseConnector):
             if not adom:
                 adom = "root"
         else:
-            return action_result.set_status(phantom.APP_ERROR, INVALID_LEVEL_ERROR_MSG)
+            return action_result.set_status(phantom.APP_ERROR, consts.INVALID_LEVEL_ERROR_MSG)
 
         policy_pkg = param["policy_pkg"]
 
@@ -1785,25 +1839,27 @@ class FortimanagerConnector(BaseConnector):
 
         try:
             fmg_instance = self._login(action_result)
-            self.save_progress(LOGIN_SUCCESS_MSG)
+            self.save_progress(consts.LOGIN_SUCCESS_MSG)
         except Exception as e:
-            self.save_progress(INSTALL_FIREWALL_POLICY_FAILED_MSG)
+            self.save_progress(consts.INSTALL_FIREWALL_POLICY_FAILED_MSG)
             self.debug_print(
-                f"{INSTALL_FIREWALL_POLICY_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
+                f"{consts.INSTALL_FIREWALL_POLICY_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
             )
             return action_result.set_status(phantom.APP_ERROR, None)
 
         if not self.acquire_lock(fmg_instance, adom):
-            self.save_progress(INSTALL_FIREWALL_POLICY_FAILED_MSG)
+            self.save_progress(consts.INSTALL_FIREWALL_POLICY_FAILED_MSG)
             self.debug_print(
-                f"{INSTALL_FIREWALL_POLICY_FAILED_MSG}: {LOCK_FAILED_MSG.format(adom=adom)}"
+                f"{consts.INSTALL_FIREWALL_POLICY_FAILED_MSG}: {consts.LOCK_FAILED_MSG.format(adom=adom)}"
             )
-            return action_result.set_status(phantom.APP_ERROR, LOCK_FAILED_MSG.format(adom=adom))
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.LOCK_FAILED_MSG.format(adom=adom)
+            )
 
         try:
             if scope:
                 task_response_code, task_obj = fmg_instance.execute(
-                    INSTALL_FIREWALL_POLICY_ENDPOINT,
+                    consts.INSTALL_FIREWALL_POLICY_ENDPOINT,
                     flags=flags,
                     adom=adom,
                     pkg=policy_pkg,
@@ -1812,7 +1868,7 @@ class FortimanagerConnector(BaseConnector):
                 )
             else:
                 task_response_code, task_obj = fmg_instance.execute(
-                    INSTALL_FIREWALL_POLICY_ENDPOINT,
+                    consts.INSTALL_FIREWALL_POLICY_ENDPOINT,
                     flags=flags,
                     adom=adom,
                     pkg=policy_pkg,
@@ -1831,9 +1887,9 @@ class FortimanagerConnector(BaseConnector):
             self.save_progress(json.dumps(track_task_results))
 
         except Exception as e:
-            self.save_progress(INSTALL_FIREWALL_POLICY_FAILED_MSG)
+            self.save_progress(consts.INSTALL_FIREWALL_POLICY_FAILED_MSG)
             self.debug_print(
-                f"{INSTALL_FIREWALL_POLICY_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
+                f"{consts.INSTALL_FIREWALL_POLICY_FAILED_MSG}: {self._get_error_msg_from_exception(e)}"
             )
             return action_result.set_status(
                 phantom.APP_ERROR, self._get_error_msg_from_exception(e)
@@ -1847,28 +1903,28 @@ class FortimanagerConnector(BaseConnector):
             action_result.add_data(track_task_results[1])
             if track_task_results[1].get("num_err") == 0:
                 summary = {
-                    "status": INSTALL_FIREWALL_POLICY_SUCCESS_MSG,
+                    "status": consts.INSTALL_FIREWALL_POLICY_SUCCESS_MSG,
                     "state": track_task_results[1].get("state"),
                     "total_task_time": track_task_results[1].get("total_task_time"),
                 }
                 action_result.update_summary(summary)
                 return action_result.set_status(
-                    phantom.APP_SUCCESS, INSTALL_FIREWALL_POLICY_SUCCESS_MSG
+                    phantom.APP_SUCCESS, consts.INSTALL_FIREWALL_POLICY_SUCCESS_MSG
                 )
             else:
                 summary = {
-                    "status": INSTALL_FIREWALL_POLICY_FAILED_MSG,
+                    "status": consts.INSTALL_FIREWALL_POLICY_FAILED_MSG,
                     "state": track_task_results[1].get("state"),
                     "total_task_time": track_task_results[1].get("total_task_time"),
                 }
                 action_result.update_summary(summary)
                 return action_result.set_status(
-                    phantom.APP_ERROR, INSTALL_FIREWALL_POLICY_FAILED_MSG
+                    phantom.APP_ERROR, consts.INSTALL_FIREWALL_POLICY_FAILED_MSG
                 )
 
         else:
             error_msg = track_task_results[1]
-            self.save_progress(INSTALL_FIREWALL_POLICY_FAILED_MSG)
+            self.save_progress(consts.INSTALL_FIREWALL_POLICY_FAILED_MSG)
             return action_result.set_status(phantom.APP_ERROR, error_msg)
 
     def handle_action(self, param):

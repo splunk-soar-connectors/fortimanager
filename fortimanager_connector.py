@@ -192,7 +192,7 @@ class FortimanagerConnector(BaseConnector):
 
         try:
             self.save_progress("Obtaining system status")
-            response_code, response_data = fmg_instance.get("sys/status")
+            response_code, _response_data = fmg_instance.get("sys/status")
 
             if response_code == 0:
                 self.save_progress("Test Connectivity Passed")

@@ -39,12 +39,12 @@ class PathParameterValidationTests(unittest.TestCase):
     def test_accepts_canonical_object_names(self):
         for value in ("root", "pkg-1", "address_name", "segment.with.dot"):
             with self.subTest(value=value):
-                self.assertTrue(_is_valid_path_parameter(value))
+                assert _is_valid_path_parameter(value)
 
     def test_rejects_path_active_or_noncanonical_values(self):
         for value in (".", "..", "a..b", "a/b", "a b", "", None, 1):
             with self.subTest(value=value):
-                self.assertFalse(_is_valid_path_parameter(value))
+                assert not (_is_valid_path_parameter(value))
 
 
 if __name__ == "__main__":

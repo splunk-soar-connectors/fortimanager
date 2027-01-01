@@ -1,4 +1,4 @@
-# File: fortimanager_consts.py
+# This source file is fortimanager_consts.py.
 #
 # Copyright (c) 2023-2026 Splunk Inc.
 #
@@ -36,8 +36,6 @@ INSTALL_FIREWALL_POLICY_SUCCESS_MSG = "Install firewall policy action run succes
 INSTALL_FIREWALL_POLICY_FAILED_MSG = "Install firewall policy action run failed"
 
 # Global Firewall Endpoints TODO
-# GLOBAL_FIREWALL_ENDPOINT = '/pm/config/global/pkg/{pkg}/global/{policy_type}/policy'
-# LIST_GLOBAL_FIREWALL_POLICY = '/pm/config/global/pkg/{pkg}/global/{policy_type}/policy'
 
 LOCK_SUCCESS_MSG = "{adom} ADOM locked successfully"
 LOCK_FAILED_MSG = "Failed to lock {adom} ADOM either because an exception occurred, \

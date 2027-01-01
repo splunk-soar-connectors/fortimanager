@@ -1,4 +1,4 @@
-# File: fortimanager_connector.py
+# This source file is fortimanager_connector.py.
 #
 # Copyright (c) 2023-2026 Splunk Inc.
 #
@@ -242,10 +242,6 @@ class FortimanagerConnector(BaseConnector):
                 phantom.APP_ERROR, 'Invalid level provided. Please select "ADOM" from dropdown.'
             )
         # Global Feature TODO
-        # elif level == 'Global':
-        #     adom = 'global'
-        #     policy_type = param['policy_type']
-        #     endpoint = GLOBAL_FIREWALL_ENDPOINT.format(pkg=pkg, policy_type=policy_type)
 
         # login to FortiManager
         try:
@@ -318,10 +314,6 @@ class FortimanagerConnector(BaseConnector):
                 phantom.APP_ERROR, 'Invalid level provided. Please select "ADOM" from dropdown.'
             )
         # Global Feature TODO
-        # elif level == 'Global':
-        #     adom = 'global'
-        #     policy_type = param['policy_type']
-        #     endpoint = GLOBAL_FIREWALL_ENDPOINT.format(pkg=pkg, policy_type=policy_type)
 
         # Build out the firewall parameters to update
         name = param["name"]
@@ -456,9 +448,6 @@ class FortimanagerConnector(BaseConnector):
             return action_result.set_status(
                 phantom.APP_ERROR, 'Invalid level provided. Please select "ADOM" from dropdown.'
             )
-        # Global Feature TODO
-        # elif level == 'Global':
-        #     endpoint = LIST_GLOBAL_FIREWALL_POLICY.format(pkg=pkg, policy_type=param.get('policy_type'))
 
         try:
             fmg_instance = self._login(action_result)
@@ -520,10 +509,6 @@ class FortimanagerConnector(BaseConnector):
                 phantom.APP_ERROR, 'Invalid level provided. Please select "ADOM" from dropdown.'
             )
         # Global Feature TODO
-        # elif level == 'Global':
-        #     adom = 'global'
-        #     policy_type = param['policy_type']
-        #     endpoint = GLOBAL_FIREWALL_ENDPOINT.format(pkg=pkg, policy_type=policy_type)
 
         # login to FortiManager
         try:
